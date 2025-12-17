@@ -126,9 +126,10 @@ class Machine(NamedTuple):
 
     def min_presses_joltages(self) -> int:
         target = np.array(self.joltages, dtype=np.int8)
-        matrix = np.zeros((len(self.toggle_indices), len(self.joltages)), dtype=np.int8)
+        matrix = np.zeros((len(self.toggle_indices), len(self.joltages)), dtype=bool)
         for r, toggle in enumerate(self.toggle_indices):
-            matrix[r, toggle] = 1
+            matrix[r, toggle] = True
+
 
 
         return 0
