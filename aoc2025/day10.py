@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import heapq
+import math
 import re
 import sys
+from collections import deque
 from functools import reduce
-import heapq
 from itertools import combinations
 from operator import xor
 from pathlib import Path
@@ -11,8 +13,7 @@ from typing import Any, Iterable, NamedTuple
 
 import numpy as np
 
-
-MACHINE_RE = re.compile(r"\[(.+)\] (.*) \{(.+)\}")
+MACHINE_RE = re.compile(r"\[(.+)] (.*) \{(.+)\}")
 TOGGLES_RE = re.compile(r"\(([\d,]+)\)")
 
 
@@ -125,14 +126,34 @@ class Machine(NamedTuple):
         raise RuntimeError("Could not solve!")
 
     def min_presses_joltages(self) -> int:
-        target = np.array(self.joltages, dtype=np.int8)
+        target = np.array(self.joltages, dtype=int)
         matrix = np.zeros((len(self.toggle_indices), len(self.joltages)), dtype=bool)
-        for r, toggle in enumerate(self.toggle_indices):
+
+        # toggles will be sorted in reverse length order
+        for r, toggle in enumerate(sorted(self.toggle_indices, key=len, reverse=True)):
             matrix[r, toggle] = True
 
+        MAX_INT = 1_000_000
+        def minimize(target: np.ndarray, matrix: np.ndarray) -> int:
+            if target.sum() == 0:
+                return 0
+            elif len(matrix) == 0:
+                return MAX_INT
 
+            sums = matrix.sum(axis=1)
+            candidates: list[int] = []
+            for r, row_sum in enumerate(sums):
+                if row_sum != sums[0]:
+                    break
+                toggle = matrix[r]
+                count = target[toggle].min()
+                candidates.append(count + minimize(target - toggle * count,
+                                                   np.delete(matrix, r, axis=0)))
+            if (winner := min(candidates)) < MAX_INT:
+                return winner
+            return minimize(target, matrix[sums < sums[0]])
 
-        return 0
+        return int(minimize(target, matrix))
 
 
 def main():
