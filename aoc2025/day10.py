@@ -135,7 +135,7 @@ class Machine(NamedTuple):
 
         MAX_INT = 1_000_000
         def minimize(target: np.ndarray, matrix: np.ndarray) -> int:
-            if target.sum() == 0:
+            if not target.any():
                 return 0
             elif len(matrix) == 0:
                 return MAX_INT
@@ -147,9 +147,12 @@ class Machine(NamedTuple):
                     break
                 toggle = matrix[r]
                 count = target[toggle].min()
-                candidates.append(count + minimize(target - toggle * count,
-                                                   np.delete(matrix, r, axis=0)))
-            if (winner := min(candidates)) < MAX_INT:
+                for c in range(count, 0, -1):
+                    res = minimize(target - toggle * c, np.delete(matrix, r, axis=0))
+                    if res != MAX_INT:
+                        candidates.append(c + res)
+                        break
+            if candidates and (winner := min(candidates)) < MAX_INT:
                 return winner
             return minimize(target, matrix[sums < sums[0]])
 
@@ -162,7 +165,10 @@ def main():
 
     print(sum(m.min_presses1() for m in machines))
     # print(sum(m.min_presses2() for m in machines))
-    # print(machines[0].min_presses2())
+
+    print(Machine.parse("[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}").min_presses_joltages())
+    print("starting a real one ...")
+    print(machines[0].min_presses_joltages())
 
 
 if __name__ == "__main__":
