@@ -1,7 +1,7 @@
+import sys
 from collections import Counter
 from math import prod
 from pathlib import Path
-import sys
 
 
 def main():
