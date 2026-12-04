@@ -9,7 +9,7 @@ class DistanceAnswer(NamedTuple):
     next_index: int
 
 
-SEQUENCE = list('roygbv')
+SEQUENCE = list("roygbv")
 
 
 def main():
@@ -27,8 +27,13 @@ def main():
     i = 0
     distance2 = 0
     while program_waypoints:
-        data = [(compute_distance(waypoint, i), waypoint, count) for waypoint, count in program_waypoints.items()]
-        ((delta, i), waypoint, count) = max(data, key=lambda item: item[0].distance_moved)
+        data = [
+            (compute_distance(waypoint, i), waypoint, count)
+            for waypoint, count in program_waypoints.items()
+        ]
+        ((delta, i), waypoint, count) = max(
+            data, key=lambda item: item[0].distance_moved
+        )
         distance2 += delta + 6 * (count - 1)
         del program_waypoints[waypoint]
     print(distance2)

@@ -28,7 +28,7 @@ class Vector(NamedTuple):
 
     def rotate_cw(self) -> Vector:
         return Vector(-self.dy, self.dx)
- 
+
     def rotate_ccw(self) -> Vector:
         return Vector(self.dy, -self.dx)
 
@@ -42,7 +42,7 @@ def main():
 
     for y, row in enumerate(grid):
         for x, char in enumerate(row):
-            if char == '#':
+            if char == "#":
                 point = Point(x, y)
                 trees.add(point)
                 trees_by_coord[y][x] = point
@@ -54,7 +54,11 @@ def main():
         for t1, t2 in combinations(row_trees.values(), 2):
             distance = t1.manhattan_distance(t2)
             y2 = y1 + distance
-            if y2 in trees_by_coord and trees_by_coord[y2].get(t1.x) and trees_by_coord[y2].get(t2.x):
+            if (
+                y2 in trees_by_coord
+                and trees_by_coord[y2].get(t1.x)
+                and trees_by_coord[y2].get(t2.x)
+            ):
                 square_count1 += 1
 
     print(square_count1)
@@ -76,7 +80,7 @@ def main():
                         t4 = t3.translate(-v)
                         if t4 in trees:
                             square_count2 += 1
-    
+
     print(square_count2)
 
 
