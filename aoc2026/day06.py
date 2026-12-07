@@ -1,18 +1,11 @@
 import operator
-import sys
 from collections import defaultdict, deque
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from functools import reduce
-from pathlib import Path
 from typing import NamedTuple
 
-
-def input_path() -> Path:
-    file_path = Path(__file__)
-    if len(sys.argv) > 1:
-        return Path(sys.argv[1])
-    return file_path.parent / "inputs" / file_path.with_suffix(".txt").name
+from adventofcode.shared import input_path
 
 
 class Point(NamedTuple):
