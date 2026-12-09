@@ -1,3 +1,4 @@
+from collections.abc import Generator
 import inspect
 import sys
 from pathlib import Path
@@ -24,6 +25,12 @@ class Point(NamedTuple):
 
     def translate(self, other: Vector) -> Self:
         return type(self)(self.x + other.dx, self.y + other.dy)
+
+    def orthogonal_neighbors(self) -> Generator[Point]:
+        yield Point(self.x - 1, self.y)
+        yield Point(self.x + 1, self.y)
+        yield Point(self.x, self.y - 1)
+        yield Point(self.x, self.y + 1)
 
 
 class Vector(NamedTuple):
